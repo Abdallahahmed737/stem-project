@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>STEM Capstone 360° - منصة الابتكار والتوعية المتكاملة</title>
+    <title>STEM Capstone 360° - منصة الابتكار والتوعية</title>
     <style>
         :root {
             --primary: #0f172a;
@@ -18,8 +18,82 @@
         * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
         body { background-color: var(--bg); color: var(--text); margin: 0; padding: 0; }
 
-        /* Top Role Switcher Bar */
-        .role-bar {
+        /* Auth Screen */
+        .auth-wrapper {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 55%, #0f766e 100%);
+        }
+        .auth-card {
+            background: var(--card);
+            width: 100%;
+            max-width: 780px;
+            border-radius: 16px;
+            padding: 28px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.25);
+        }
+        .auth-header { text-align: center; margin-bottom: 22px; }
+        .auth-header h1 { margin: 0 0 6px 0; color: var(--primary); font-size: 24px; }
+        .auth-header p { margin: 0; color: #64748b; font-size: 14px; }
+
+        .role-selector {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .role-card-btn {
+            padding: 14px 10px;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            background: #f8fafc;
+            cursor: pointer;
+            text-align: center;
+            font-weight: bold;
+            transition: 0.2s;
+            color: var(--text);
+        }
+        .role-card-btn.active.st { border-color: var(--student); background: #e0f2fe; color: #0369a1; }
+        .role-card-btn.active.tr { border-color: var(--teacher); background: #ccfbf1; color: #0f766e; }
+        .role-card-btn.active.pr { border-color: var(--parent); background: #f3e8ff; color: #6b21a8; }
+
+        .auth-mode-tabs { display: flex; gap: 10px; margin-bottom: 16px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+        .mode-btn {
+            padding: 8px 16px;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            font-weight: bold;
+            color: #64748b;
+            border-radius: 8px;
+        }
+        .mode-btn.active { background: var(--primary); color: white; }
+
+        .demo-box {
+            background: #f8fafc;
+            border: 1px dashed #94a3b8;
+            border-radius: 10px;
+            padding: 12px;
+            margin-top: 16px;
+            font-size: 13px;
+        }
+        .demo-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+        .demo-chip {
+            background: white;
+            border: 1px solid #cbd5e1;
+            padding: 6px 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .demo-chip:hover { background: #e2e8f0; }
+
+        /* Top Bar after Login */
+        .top-bar {
             background: var(--primary);
             color: white;
             padding: 12px 20px;
@@ -33,37 +107,35 @@
             z-index: 1000;
             box-shadow: 0 4px 12px rgba(0,0,0,0.15);
         }
-        .brand { font-size: 20px; font-weight: bold; display: flex; align-items: center; gap: 8px; }
-        .role-buttons { display: flex; gap: 8px; flex-wrap: wrap; }
-        .role-btn {
-            padding: 8px 16px;
-            border: 2px solid transparent;
+        .user-pill {
+            background: rgba(255,255,255,0.12);
+            padding: 6px 14px;
             border-radius: 20px;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .logout-btn {
+            background: #ef4444;
+            color: white;
+            border: none;
+            padding: 7px 14px;
+            border-radius: 8px;
             cursor: pointer;
             font-weight: bold;
-            font-size: 14px;
-            transition: 0.3s;
-            background: rgba(255,255,255,0.1);
-            color: white;
+            font-size: 13px;
         }
-        .role-btn.active-student { background: var(--student); border-color: #7dd3fc; }
-        .role-btn.active-teacher { background: var(--teacher); border-color: #5eead4; }
-        .role-btn.active-parent { background: var(--parent); border-color: #c4b5fd; }
 
-        /* Hero Banner per Role */
-        .hero { padding: 25px 20px; color: white; text-align: center; transition: 0.4s; }
+        .hero { padding: 22px 20px; color: white; text-align: center; }
         .hero.student-theme { background: linear-gradient(135deg, #0369a1, #0284c7); }
         .hero.teacher-theme { background: linear-gradient(135deg, #0f766e, #0d9488); }
         .hero.parent-theme { background: linear-gradient(135deg, #5b21b6, #7c3aed); }
 
         .container { max-width: 1200px; margin: 20px auto; padding: 0 15px; }
-
-        /* Portal Views */
-        .portal { display: none; animation: fadeIn 0.3s ease-in-out; }
+        .portal { display: none; }
         .portal.active { display: block; }
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
 
-        /* Sub-navigation inside Portals */
         .sub-tabs { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; border-bottom: 2px solid var(--border); padding-bottom: 10px; }
         .sub-btn {
             padding: 10px 18px;
@@ -74,7 +146,6 @@
             cursor: pointer;
             font-weight: 600;
             box-shadow: 0 2px 4px rgba(0,0,0,0.05);
-            transition: 0.2s;
         }
         .sub-btn.active { background: var(--primary); color: white; }
 
@@ -89,7 +160,6 @@
         .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; }
         .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
 
-        /* Awareness Cards Styling */
         .info-box {
             background: #f8fafc;
             border: 1px solid var(--border);
@@ -102,7 +172,6 @@
         .info-box h4 { margin: 0 0 10px 0; color: var(--primary); font-size: 16px; }
         .info-box ul { margin: 0; padding-right: 18px; line-height: 1.7; font-size: 14px; color: #334155; }
 
-        /* Progress Bar */
         .progress-container { background: #e2e8f0; border-radius: 20px; height: 22px; overflow: hidden; margin: 10px 0; }
         .progress-fill {
             background: linear-gradient(90deg, #10b981, #059669);
@@ -116,20 +185,17 @@
             transition: width 0.5s ease;
         }
 
-        /* EDP Kanban */
         .kanban { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
-        .k-col { background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 12px; min-height: 220px; }
+        .k-col { background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 12px; min-height: 200px; }
         .k-col h4 { margin: 0 0 12px 0; padding-bottom: 8px; border-bottom: 2px solid var(--student); font-size: 14px; color: var(--primary); }
         .k-item { background: white; padding: 10px; border-radius: 8px; margin-bottom: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.06); border-right: 4px solid var(--student); font-size: 14px; }
 
-        /* Inputs & Buttons */
-        input, select, textarea { width: 100%; padding: 10px; margin: 6px 0 14px 0; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; }
+        input, select, textarea { width: 100%; padding: 10px; margin: 6px 0 12px 0; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; }
         .btn { padding: 10px 18px; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; color: white; transition: 0.2s; }
         .btn-student { background: var(--student); }
         .btn-teacher { background: var(--teacher); }
         .btn-parent { background: var(--parent); }
         .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 5px; border: none; cursor: pointer; background: #e2e8f0; color: var(--primary); font-weight: bold; margin-top: 6px; }
-        .btn-sm:hover { background: var(--student); color: white; }
         .btn-approve { background: #16a34a; color: white; border: none; padding: 5px 10px; border-radius: 5px; cursor: pointer; font-size: 12px; font-weight: bold; }
         .btn-reject { background: #dc2626; color: white; border: none; padding: 5px 10px; border-radius: 5px; cursor: pointer; font-size: 12px; font-weight: bold; margin-right: 4px; }
 
@@ -139,7 +205,7 @@
         .badge-red { background: #fee2e2; color: #991b1b; }
         .badge-purple { background: #f3e8ff; color: #6b21a8; }
 
-        .alert-box { background: #f0fdf4; border-right: 4px solid #16a34a; padding: 15px; border-radius: 8px; margin-top: 15px; line-height: 1.7; }
+        .alert-box { background: #f0fdf4; border-right: 4px solid #16a34a; padding: 15px; border-radius: 8px; margin-top: 12px; line-height: 1.7; }
         .api-box { background: #eff6ff; border: 1px dashed #3b82f6; padding: 12px; border-radius: 8px; margin-bottom: 15px; font-size: 13px; }
         table { width: 100%; border-collapse: collapse; margin-top: 10px; }
         th, td { border: 1px solid var(--border); padding: 10px; text-align: right; font-size: 14px; }
@@ -148,632 +214,769 @@
 </head>
 <body>
 
-<!-- الشريط العلوي للتبديل بين الفئات الثلاث -->
-<div class="role-bar">
-    <div class="brand">🧬 STEM Capstone 360°</div>
-    <div class="role-buttons">
-        <button id="btn-role-student" class="role-btn active-student" onclick="switchRole('student')">👨‍🎓 بوابة الطالب (Student)</button>
-        <button id="btn-role-teacher" class="role-btn" onclick="switchRole('teacher')">👨‍🏫 بوابة المعلم والمشرف (Mentor) <span id="pendingBadge" class="badge badge-red" style="display:none; margin-right:5px;">0</span></button>
-        <button id="btn-role-parent" class="role-btn" onclick="switchRole('parent')">👪 بوابة ولي الأمر (Parent)</button>
-    </div>
-</div>
+<!-- ==================== شاشة الدخول المستقلة لكل فئة ==================== -->
+<div id="authScreen" class="auth-wrapper">
+    <div class="auth-card">
+        <div class="auth-header">
+            <h1>🧬 STEM Capstone 360°</h1>
+            <p>اختر بوابة الدخول المناسبة لدورك، وسجّل بحسابك المستقل</p>
+        </div>
 
-<!-- بانر تعريفي يتغير حسب الفئة -->
-<div id="heroBanner" class="hero student-theme">
-    <h2 id="heroTitle" style="margin:0 0 8px 0;">مساحة الابتكار وإدارة مشاريع الـ Capstone للطلاب</h2>
-    <p id="heroDesc" style="margin:0; opacity:0.9;">حوّل فكرتك العلمية إلى نموذج هندسي مبتكر خطوة بخطوة مع أدوات العصف الذهني والمحاكاة</p>
-</div>
+        <div class="role-selector">
+            <button id="sel-role-student" class="role-card-btn active st" onclick="selectAuthRole('student')">
+                👨‍🎓 دخول الطلاب<br><span style="font-size:11px; font-weight:normal;">حساب مستقل لكل طالب</span>
+            </button>
+            <button id="sel-role-teacher" class="role-card-btn tr" onclick="selectAuthRole('teacher')">
+                👨‍🏫 دخول المشرفين<br><span style="font-size:11px; font-weight:normal;">إدارة ومتابعة كل الفرق</span>
+            </button>
+            <button id="sel-role-parent" class="role-card-btn pr" onclick="selectAuthRole('parent')">
+                👪 دخول أولياء الأمور<br><span style="font-size:11px; font-weight:normal;">متابعة الطالب الخاص بك فقط</span>
+            </button>
+        </div>
 
-<div class="container">
+        <div class="auth-mode-tabs">
+            <button id="tab-login" class="mode-btn active" onclick="switchAuthMode('login')">تسجيل الدخول (Login)</button>
+            <button id="tab-register" class="mode-btn" onclick="switchAuthMode('register')">إنشاء حساب جديد (Sign Up)</button>
+        </div>
 
-    <!-- ==================== 1. بوابة الطالب ==================== -->
-    <div id="portal-student" class="portal active">
-        <div class="card">
-            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap;">
-                <div>
-                    <span class="badge badge-blue">فريق: Bio-Innovators (الصف الثاني الثانوي STEM)</span>
-                    <h3 style="margin:8px 0 4px 0;">مشروع: إنتاج بوليمر حيوي (Bioplastic) من مخلفات الشاي المستعمل</h3>
-                </div>
-                <div style="text-align:left;">
-                    <strong>نسبة إنجاز المشروع الكلية:</strong>
-                    <div class="progress-container" style="width:240px;">
-                        <div id="globalProgress" class="progress-fill" style="width: 45%;">45%</div>
-                    </div>
-                </div>
+        <!-- نموذج تسجيل الدخول -->
+        <form id="loginForm" onsubmit="handleLogin(event)">
+            <label>البريد الإلكتروني أو اسم المستخدم:</label>
+            <input type="text" id="loginEmail" required placeholder="مثال: ahmed@stem.edu">
+
+            <label>كلمة المرور:</label>
+            <input type="password" id="loginPass" required placeholder="••••••••">
+
+            <button id="loginSubmitBtn" type="submit" class="btn btn-student" style="width:100%; padding:12px;">دخول إلى بوابة الطالب</button>
+        </form>
+
+        <!-- نموذج إنشاء حساب جديد -->
+        <form id="registerForm" style="display:none;" onsubmit="handleRegister(event)">
+            <label>الاسم الكامل:</label>
+            <input type="text" id="regName" required placeholder="اكتب اسمك الثلاثي">
+
+            <label>البريد الإلكتروني:</label>
+            <input type="email" id="regEmail" required placeholder="name@example.com">
+
+            <label>كلمة المرور:</label>
+            <input type="password" id="regPass" required placeholder="اختر كلمة مرور">
+
+            <div id="regStudentFields">
+                <label>اسم مشروع الـ Capstone الخاص بك:</label>
+                <input type="text" id="regProject" placeholder="مثال: تنقية المياه باستخدام الطحالب">
             </div>
-        </div>
 
-        <div class="sub-tabs">
-            <button class="sub-btn active" onclick="switchSubTab('st', 'st-ideation', this)">💡 1. مختبر الابتكار وتقييم الفكرة</button>
-            <button class="sub-btn" onclick="switchSubTab('st', 'st-edp', this)">⚙️ 2. لوحة التصميم الهندسي (EDP)</button>
-            <button class="sub-btn" onclick="switchSubTab('st', 'st-resources', this)">🔬 3. المعامل الافتراضية والمصادر</button>
-            <button class="sub-btn" onclick="switchSubTab('st', 'st-budget', this)">🧾 4. قائمة الخامات والميزانية</button>
-            <button class="sub-btn" onclick="switchSubTab('st', 'st-awareness', this)">🧭 5. دليل نظام STEM والمنح والفرص</button>
-        </div>
-
-        <!-- تبويب 1: مختبر الابتكار -->
-        <div id="st-ideation" class="st-sub-content">
-            <div class="grid-2">
-                <div class="card">
-                    <h3>🚀 مساعد الابتكار الذكي (AI Innovation Lab)</h3>
-                    
-                    <div class="api-box">
-                        <strong>🔑 ربط الذكاء الاصطناعي الحقيقي (Gemini API - اختياري):</strong>
-                        <input type="password" id="geminiApiKey" placeholder="الصق Gemini API Key هنا لتفعيل التحليل الذكي الكامل (أو اتركه فارغاً للمحلل الذكي الداخلي)..." style="margin:6px 0 0 0; background:white;">
-                    </div>
-
-                    <label>التحدي الكبير (Egypt Grand Challenge):</label>
-                    <select id="stChallenge">
-                        <option value="health">تحسين الصحة العامة ومكافحة الأمراض (Public Health)</option>
-                        <option value="waste">إعادة التدوير وإدارة المخلفات (Waste Management)</option>
-                        <option value="water">معالجة وتنقية المياه (Water Treatment)</option>
-                        <option value="energy">الطاقة النظيفة والمتجددة (Clean Energy)</option>
-                    </select>
-                    <label>اشرح فكرتك والمواد التي ستستخدمها:</label>
-                    <textarea id="stIdeaInput" rows="3" placeholder="مثال: عاوز أقيس ضربات قلب المرضى من منازلهم وأبعتها للدكتور..."></textarea>
-                    <button id="analyzeBtn" class="btn btn-student" onclick="analyzeIdea()">تحليل الفكرة وقياس درجة الابتكار</button>
-                </div>
-
-                <div class="card">
-                    <h3>📊 نتيجة التحليل ومقارنة الأصالة (Novelty Check)</h3>
-                    <div id="aiAnalysisOutput">
-                        <p style="color:#64748b;">اكتب فكرتك واضغط على زر التحليل للحصول على:</p>
-                        <ul style="color:#475569; line-height:1.8;">
-                            <li>تقييم درجة الأصالة والابتكار من 100%.</li>
-                            <li>توصية علمية وهندسية مخصصة لفكرتك بدقة.</li>
-                            <li>مقارنة مع المشاريع السابقة في نفس المجال لتجنب التكرار.</li>
-                        </ul>
-                    </div>
-                </div>
+            <div id="regParentFields" style="display:none;">
+                <label>اختر الطالب المرتبط بحسابك كولي أمر:</label>
+                <select id="regLinkedStudent"></select>
             </div>
-        </div>
 
-        <!-- تبويب 2: لوحة التصميم الهندسي -->
-        <div id="st-edp" class="st-sub-content" style="display:none;">
-            <div class="card">
-                <h3>لوحة تتبع خطوات التصميم الهندسي (Engineering Design Process)</h3>
-                <div style="display:flex; gap:10px; margin-bottom:15px;">
-                    <input type="text" id="newTaskText" placeholder="أضف مهمة جديدة (مثال: اختبار قوة الشد للبوليمر الحيوي في المعمل)..." style="margin:0;">
-                    <button class="btn btn-student" onclick="addEdpTask()">+ إضافة</button>
-                </div>
-                <div class="kanban">
-                    <div class="k-col" id="stage-1">
-                        <h4>1. تحديد المشكلة والبحث</h4>
-                        <div class="k-item">مراجعة 6 أوراق بحثية حول السليلوز النباتي<br><button class="btn-sm" onclick="advanceTask(this, 'stage-2')">نقل للتصميم ⬅</button></div>
-                    </div>
-                    <div class="k-col" id="stage-2">
-                        <h4>2. توليد الحلول والتصميم</h4>
-                        <div class="k-item">تحديد النسب الكيميائية (شاي + جلسرين + نشا)<br><button class="btn-sm" onclick="advanceTask(this, 'stage-3')">نقل للنموذج ⬅</button></div>
-                    </div>
-                    <div class="k-col" id="stage-3">
-                        <h4>3. بناء النموذج (Prototype)</h4>
-                        <div class="k-item">تحضير 3 عينات بسُمك مختلف<br><button class="btn-sm" onclick="advanceTask(this, 'stage-4')">نقل للاختبار ⬅</button></div>
-                    </div>
-                    <div class="k-col" id="stage-4">
-                        <h4>4. الاختبار والتطوير (Test)</h4>
-                    </div>
-                </div>
-            </div>
-        </div>
+            <button id="regSubmitBtn" type="submit" class="btn btn-student" style="width:100%; padding:12px;">إنشاء الحساب والدخول</button>
+        </form>
 
-        <!-- تبويب 3: المعامل الافتراضية والمصادر -->
-        <div id="st-resources" class="st-sub-content" style="display:none;">
-            <div class="grid-3">
-                <div class="card">
-                    <span class="badge badge-green">محاكاة علمية</span>
-                    <h4>🧪 معامل PhET التفاعلية</h4>
-                    <p style="font-size:13px; color:#475569;">محاكاة التفاعلات الكيميائية وخصائص الجزيئات قبل التنفيذ العملي في معمل المدرسة.</p>
-                    <a href="https://phet.colorado.edu/" target="_blank"><button class="btn-sm">فتح المحاكاة ↗</button></a>
-                </div>
-                <div class="card">
-                    <span class="badge badge-blue">بحث علمي</span>
-                    <h4>📚 بنك المعرفة المصري (EKB)</h4>
-                    <p style="font-size:13px; color:#475569;">الوصول المباشر للدوريات العلمية لكتابة قسم الدراسات السابقة (Literature Review).</p>
-                    <a href="https://www.ekb.eg/" target="_blank"><button class="btn-sm">فتح المنصة ↗</button></a>
-                </div>
-                <div class="card">
-                    <span class="badge badge-purple">التوثيق والعرض</span>
-                    <h4>📐 قوالب البوستر والـ Portfolio</h4>
-                    <p style="font-size:13px; color:#475569;">قوالب قياسية معتمدة لمعارض STEM مقاس (A0) مع دليل كتابة ملخص البحث (Abstract).</p>
-                    <button class="btn-sm" onclick="alert('تم تحميل قالب البوستر العلمي القياسي (A0) بنجاح!')">تحميل القالب ⬇</button>
-                </div>
-            </div>
-        </div>
-
-        <!-- تبويب 4: الخامات والميزانية -->
-        <div id="st-budget" class="st-sub-content" style="display:none;">
-            <div class="card">
-                <h3>🧾 طلبات الخامات للنموذج الأولي (تظهر تلقائياً لولي الأمر والمشرف)</h3>
-                <div style="display:flex; gap:10px; flex-wrap:wrap;">
-                    <input type="text" id="matName" placeholder="اسم الخامة (مثال: مستشعر نبض القلب MAX30102)" style="flex:2; margin:0;">
-                    <input type="number" id="matCost" placeholder="التكلفة التقديرية (جنيه)" style="flex:1; margin:0;">
-                    <button class="btn btn-student" onclick="addMaterial()">إضافة للقائمة</button>
-                </div>
-                <table>
-                    <thead><tr><th>الخامة المطلوبة</th><th>التكلفة التقديرية</th><th>حالة الأمان واعتماد المشرف</th></tr></thead>
-                    <tbody id="studentMatTable"></tbody>
-                </table>
-            </div>
-        </div>
-
-        <!-- تبويب 5: بوابة التوعية الشاملة للطالب -->
-        <div id="st-awareness" class="st-sub-content" style="display:none;">
-            <div class="card">
-                <h3>🧭 دليلك الشامل لفهم نظام مدارس STEM ومستقبلك الجامعي</h3>
-                <p style="color:#475569;">كل ما تحتاج معرفته عن نظام الدراسة، المعيشة، التقييم، والمنح المتاحة لك داخل وخارج مصر:</p>
-                
-                <div class="grid-2" style="margin-top:15px;">
-                    <div class="info-box">
-                        <h4>1. ما هو نظام STEM وكيف تعيش فيه؟</h4>
-                        <ul>
-                            <li><strong>فلسفة التعلم:</strong> نظام يدمج العلوم (Science)، التكنولوجيا (Technology)، الهندسة (Engineering)، والرياضيات (Mathematics) لحل تحديات مصر الكبرى بدون كتاب مدرسي تقليدي.</li>
-                            <li><strong>الحياة في السكن الداخلي (Boarding):</strong> تقيم في سكن مجهز من الأحد للخميس، مما يبني شخصيتك القيادية، الاعتماد على النفس، ومهارات العمل الجماعي وسط نخبة من أذكى طلاب الجمهورية.</li>
-                        </ul>
-                    </div>
-
-                    <div class="info-box">
-                        <h4>2. كيف يتم تقييمك وحساب درجاتك؟</h4>
-                        <ul>
-                            <li><strong>مشروع الـ Capstone (60% من التقييم):</strong> يُقيّم في نهاية كل ترم أمام لجنة محكمين من أساتذة الجامعات والخبراء عبر البوستر العلمي، النموذج الأولي، والـ Portfolio.</li>
-                            <li><strong>الامتحانات الموحدة (40%):</strong> تقيس نواتج التعلم (Learning Outcomes) ومهارات التفكير العليا والربط، وليس الحفظ والتلقين.</li>
-                            <li><strong>التنسيق الجامعي (النسبة المرنة):</strong> تُحسب مقاعدك في كليات القمة (الطب، الهندسة، العلوم، الحاسبات) بناءً على نسبة عدد طلاب STEM إلى إجمالي طلاب الثانوية العامة.</li>
-                        </ul>
-                    </div>
-
-                    <div class="info-box">
-                        <h4>3. مميزات ومهارات تكتسبها أثناء الدراسة</h4>
-                        <ul>
-                            <li>إجادة البحث العلمي الأكاديمي والوصول لقواعد البيانات العالمية.</li>
-                            <li>مهارات العرض والتقديم (Presentation Skills) والتفاوض والعمل تحت ضغط.</li>
-                            <li>إتقان اللغة الإنجليزية العلمية والتقنية، واستخدام البرمجة وأدوات المحاكاة.</li>
-                        </ul>
-                    </div>
-
-                    <div class="info-box">
-                        <h4>4. فرصك والمنح داخل وخارج مصر 🌍</h4>
-                        <ul>
-                            <li><strong>داخل مصر:</strong> منح كاملة وجزئية في الجامعات البحثية والدولية مثل (جامعة زويل، جامعة النيل، الجامعة الأمريكية AUC، الجامعة المصرية اليابانية E-JUST، والجامعات الأهلية).</li>
-                            <li><strong>خارج مصر:</strong> أولوية قوية في القبول والمنح الكاملة بالجامعات الأمريكية والأوروبية (مثل MIT, Stanford, Yale, NYU Abu Dhabi) بفضل ملفك البحثي ومشاركاتك في مسابقات دولية مثل <strong>ISEF</strong>.</li>
-                        </ul>
-                    </div>
-                </div>
+        <!-- حسابات تجريبية جاهزة للتفرقة بين المستخدمين -->
+        <div class="demo-box">
+            <strong>⚡ حسابات تجريبية جاهزة للتجربة السريعة (اضغط على أي حساب لملء بياناته تلقائياً):</strong>
+            <div class="demo-chips">
+                <button type="button" class="demo-chip" onclick="fillDemo('student', 'ahmed@stem.edu', '1234')">👨‍🎓 طالب 1: أحمد محمد (مشروع الشاي)</button>
+                <button type="button" class="demo-chip" onclick="fillDemo('student', 'sara@stem.edu', '1234')">👩‍🎓 طالب 2 (زميلك): سارة علي (مشروع الطاقة)</button>
+                <button type="button" class="demo-chip" onclick="fillDemo('teacher', 'mentor@stem.edu', '1234')">👨‍🏫 المشرف: أ.د/ لمياء فاروق</button>
+                <button type="button" class="demo-chip" onclick="fillDemo('parent', 'parent.ahmed@stem.edu', '1234')">👪 ولي أمر أحمد فقط</button>
+                <button type="button" class="demo-chip" onclick="fillDemo('parent', 'parent.sara@stem.edu', '1234')">👪 ولي أمر سارة فقط</button>
             </div>
         </div>
     </div>
+</div>
 
-    <!-- ==================== 2. بوابة المعلم والمشرف ==================== -->
-    <div id="portal-teacher" class="portal">
-        <div class="sub-tabs">
-            <button class="sub-btn active" onclick="switchSubTab('tr', 'tr-dashboard', this)">📋 1. إدارة الفرق واعتماد الخامات</button>
-            <button class="sub-btn" onclick="switchSubTab('tr', 'tr-awareness', this)">🎓 2. الدليل البيداغوجي للمعلم في نظام STEM</button>
+<!-- ==================== التطبيق الرئيسي بعد الدخول ==================== -->
+<div id="appShell" style="display:none;">
+    <div class="top-bar">
+        <div style="font-size:19px; font-weight:bold;">🧬 STEM Capstone 360°</div>
+        <div class="user-pill">
+            <span id="activeUserBadge">المستخدم الحالي</span>
         </div>
+        <button class="logout-btn" onclick="logout()">تسجيل خروج / تبديل حساب</button>
+    </div>
 
-        <div id="tr-dashboard" class="tr-sub-content">
+    <div id="heroBanner" class="hero student-theme">
+        <h2 id="heroTitle" style="margin:0 0 6px 0;"></h2>
+        <p id="heroDesc" style="margin:0; opacity:0.9;"></p>
+    </div>
+
+    <div class="container">
+
+        <!-- ==================== بوابة الطالب ==================== -->
+        <div id="portal-student" class="portal">
             <div class="card">
-                <h3>🛡️ مراجعة واعتماد خامات الأمان (Safety & Materials Approval)</h3>
-                <p style="font-size:13px; color:#475569;">راجع الخامات التي طلبها الطلاب للتأكد من مطابقتها لمعايير السلامة المعملية قبل شرائها:</p>
-                <table>
-                    <thead>
-                        <tr>
-                            <th>الخامة المطلوبة</th>
-                            <th>التكلفة</th>
-                            <th>الحالة الحالية</th>
-                            <th>إجراء المشرف</th>
-                        </tr>
-                    </thead>
-                    <tbody id="teacherMatTable"></tbody>
-                </table>
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+                    <div>
+                        <span id="stRoleBadge" class="badge badge-blue">حساب طالب مستقل</span>
+                        <h3 id="stProjectTitle" style="margin:8px 0 4px 0;"></h3>
+                        <small id="stOwnerInfo" style="color:#64748b;"></small>
+                    </div>
+                    <div style="text-align:left;">
+                        <strong>نسبة إنجاز المشروع:</strong>
+                        <div class="progress-container" style="width:230px;">
+                            <div id="globalProgress" class="progress-fill" style="width: 45%;">45%</div>
+                        </div>
+                    </div>
+                </div>
             </div>
 
-            <div class="grid-2">
-                <div class="card">
-                    <h3>📋 تقييم الفريق وفق معايير (STEM Capstone Rubric)</h3>
-                    <p><strong>الفريق المُقيّم:</strong> Bio-Innovators | <strong>المشروع:</strong> البوليمر الحيوي من الشاي</p>
-                    
-                    <label>1. أصالة الفكرة ودرجة الابتكار (من 10):</label>
-                    <input type="number" id="scoreNovelty" value="9" max="10" min="0">
-                    
-                    <label>2. دقة المنهجية العلمية والتصميم الهندسي (من 10):</label>
-                    <input type="number" id="scoreMethod" value="8" max="10" min="0">
-                    
-                    <label>3. توجيهات المشرف الأكاديمي (تظهر للطالب وولي الأمر):</label>
-                    <textarea id="mentorNoteInput" rows="3" placeholder="اكتب ملاحظاتك العلمية لتطوير النموذج الأولي..."></textarea>
-                    
-                    <button class="btn btn-teacher" onclick="submitTeacherEvaluation()">اعتماد التقييم وإرسال التوجيهات</button>
-                </div>
+            <div class="sub-tabs">
+                <button class="sub-btn active" onclick="switchSubTab('st', 'st-ideation', this)">💡 1. مختبر الابتكار</button>
+                <button class="sub-btn" onclick="switchSubTab('st', 'st-edp', this)">⚙️ 2. لوحة التصميم الهندسي (EDP)</button>
+                <button class="sub-btn" onclick="switchSubTab('st', 'st-resources', this)">🔬 3. المعامل والمصادر</button>
+                <button class="sub-btn" onclick="switchSubTab('st', 'st-budget', this)">🧾 4. الخامات والميزانية</button>
+                <button class="sub-btn" onclick="switchSubTab('st', 'st-awareness', this)">🧭 5. دليل STEM والمنح</button>
+            </div>
 
+            <div id="st-ideation" class="st-sub-content">
+                <div class="grid-2">
+                    <div class="card">
+                        <h3>🚀 مساعد الابتكار الذكي</h3>
+                        <div class="api-box">
+                            <strong>🔑 مفتاح Gemini API (اختياري):</strong>
+                            <input type="password" id="geminiApiKey" placeholder="الصق مفتاح Gemini هنا أو اتركه للمحلل الذكي الداخلي..." style="margin:6px 0 0 0; background:white;">
+                        </div>
+                        <label>التحدي الكبير:</label>
+                        <select id="stChallenge">
+                            <option value="health">تحسين الصحة العامة ومكافحة الأمراض (Public Health)</option>
+                            <option value="waste">إعادة التدوير وإدارة المخلفات (Waste Management)</option>
+                            <option value="water">معالجة وتنقية المياه (Water Treatment)</option>
+                            <option value="energy">الطاقة النظيفة والمتجددة (Clean Energy)</option>
+                        </select>
+                        <label>اشرح فكرتك:</label>
+                        <textarea id="stIdeaInput" rows="3" placeholder="مثال: عاوز أقيس ضربات قلب المرضى من منازلهم..."></textarea>
+                        <button id="analyzeBtn" class="btn btn-student" onclick="analyzeIdea()">تحليل الفكرة وقياس الابتكار</button>
+                    </div>
+                    <div class="card">
+                        <h3>📊 نتيجة التحليل ومقارنة الأصالة</h3>
+                        <div id="aiAnalysisOutput">
+                            <p style="color:#64748b;">اكتب فكرتك لتحليلها علمياً ومقارنتها بالأفكار السابقة.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="st-edp" class="st-sub-content" style="display:none;">
                 <div class="card">
-                    <h3>📊 سجل المتابعة والتغذية الراجعة (Live Feed)</h3>
-                    <div id="teacherFeedbackLog">
-                        <div class="alert-box">
-                            <strong>✅ تقييم سابق (درجة الابتكار: 8.5/10):</strong>
-                            <p style="margin:5px 0 0 0;">فكرة استغلال مخلفات الشاي ممتازة بيئياً. يُنصح بإجراء اختبار التحلل البيولوجي في التربة ومقارنته بالبلاستيك التقليدي.</p>
+                    <h3>لوحة تتبع مراحل التصميم الهندسي الخاصة بحسابك</h3>
+                    <div style="display:flex; gap:10px; margin-bottom:15px;">
+                        <input type="text" id="newTaskText" placeholder="أضف مهمة جديدة لمشروعك..." style="margin:0;">
+                        <button class="btn btn-student" onclick="addEdpTask()">+ إضافة</button>
+                    </div>
+                    <div class="kanban" id="stKanbanBoard"></div>
+                </div>
+            </div>
+
+            <div id="st-resources" class="st-sub-content" style="display:none;">
+                <div class="grid-3">
+                    <div class="card">
+                        <span class="badge badge-green">محاكاة</span>
+                        <h4>🧪 معامل PhET</h4>
+                        <p style="font-size:13px; color:#475569;">محاكاة التجارب العلمية قبل التنفيذ الفعلي.</p>
+                        <a href="https://phet.colorado.edu/" target="_blank"><button class="btn-sm">فتح PhET ↗</button></a>
+                    </div>
+                    <div class="card">
+                        <span class="badge badge-blue">بحث علمي</span>
+                        <h4>📚 بنك المعرفة المصري (EKB)</h4>
+                        <p style="font-size:13px; color:#475569;">مصادر بحثية موثوقة لمشروعك.</p>
+                        <a href="https://www.ekb.eg/" target="_blank"><button class="btn-sm">فتح EKB ↗</button></a>
+                    </div>
+                    <div class="card">
+                        <span class="badge badge-purple">قوالب</span>
+                        <h4>📐 بوستر و Portfolio</h4>
+                        <p style="font-size:13px; color:#475569;">قوالب جاهزة لمعارض STEM.</p>
+                        <button class="btn-sm" onclick="alert('تم تحميل القالب بنجاح!')">تحميل القالب ⬇</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="st-budget" class="st-sub-content" style="display:none;">
+                <div class="card">
+                    <h3>🧾 خامات مشروعك الخاصة (تظهر لمشرفك وولي أمرك المرتبط بحسابك فقط)</h3>
+                    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                        <input type="text" id="matName" placeholder="اسم الخامة (مثال: خل أو مستشعر)" style="flex:2; margin:0;">
+                        <input type="number" id="matCost" placeholder="التكلفة (جنيه)" style="flex:1; margin:0;">
+                        <button class="btn btn-student" onclick="addMaterial()">إضافة خامة</button>
+                    </div>
+                    <table>
+                        <thead><tr><th>الخامة</th><th>التكلفة</th><th>الحالة</th></tr></thead>
+                        <tbody id="studentMatTable"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div id="st-awareness" class="st-sub-content" style="display:none;">
+                <div class="card">
+                    <h3>🧭 دليل نظام STEM والمنح والفرص للطلاب</h3>
+                    <div class="grid-2" style="margin-top:15px;">
+                        <div class="info-box">
+                            <h4>1. طبيعة النظام والسكن الداخلي</h4>
+                            <ul>
+                                <li>تعلم قائم على المشروعات وحل تحديات مصر الكبرى بدون كتاب تقليدي.</li>
+                                <li>إقامة داخلية أسبوعية تبني الاعتماد على النفس والعمل الجماعي.</li>
+                            </ul>
+                        </div>
+                        <div class="info-box">
+                            <h4>2. التقييم والتنسيق الجامعي</h4>
+                            <ul>
+                                <li>60% لتقييم مشروع الـ Capstone و40% للامتحانات الموحدة.</li>
+                                <li>تنسيق النسبة المرنة لكليات الطب والهندسة والعلوم والحاسبات.</li>
+                            </ul>
+                        </div>
+                        <div class="info-box">
+                            <h4>3. المهارات المكتسبة</h4>
+                            <ul>
+                                <li>البحث العلمي، العرض والتقديم، الإنجليزية التقنية، والبرمجة/المحاكاة.</li>
+                            </ul>
+                        </div>
+                        <div class="info-box">
+                            <h4>4. فرص داخل وخارج مصر 🌍</h4>
+                            <ul>
+                                <li><strong>داخل مصر:</strong> منح بجامعة زويل، النيل، AUC، E-JUST، والجامعات الأهلية.</li>
+                                <li><strong>خارج مصر:</strong> منح جامعية دولية ومنافسات مثل ISEF بفضل ملفك البحثي.</li>
+                            </ul>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
 
-        <div id="tr-awareness" class="tr-sub-content" style="display:none;">
-            <div class="card">
-                <h3>🎓 دور المعلم والمشرف الأكاديمي في بيئة STEM</h3>
-                <div class="grid-2" style="margin-top:15px;">
-                    <div class="info-box teacher-border">
-                        <h4>1. التحول من "ملقّن" إلى "مُيسّر" (Facilitator)</h4>
-                        <ul>
-                            <li>في نظام STEM، المعلم لا يعطي إجابات جاهزة، بل يطرح أسئلة توجيهية (Guiding Questions) تقود الطلاب لاكتشاف الحلول بأنفسهم.</li>
-                            <li>ربط نواتج التعلم (LOs) في تخصصك (مثل البيولوجي أو الكيمياء) بالمشكلة التي يعالجها الطلاب في مشروع الـ Capstone.</li>
-                        </ul>
-                    </div>
-                    <div class="info-box teacher-border">
-                        <h4>2. فلسفة التقييم المستمر (Formative Assessment)</h4>
-                        <ul>
-                            <li>متابعة دفتر الملاحظات الهندسي (Engineering Notebook) أسبوعياً لضمان أصالة شغل الفريق ومنع النقل.</li>
-                            <li>تقييم مهارات التفكير الناقد، تحليل البيانات التجريبية، والالتزام بمعايير الأمان المعملي.</li>
-                        </ul>
-                    </div>
-                    <div class="info-box teacher-border">
-                        <h4>3. مميزات وفرص التطوير المهني للمعلم</h4>
-                        <ul>
-                            <li>الحصول على تدريبات متقدمة في التعلم القائم على المشروعات (PBL) والتقييم الحديث.</li>
-                            <li>فرص الإشراف على أبحاث طلابية قابلة للنشر الدولي أو المشاركة في معارض دولية (ISEF) مما يثري السيرة الذاتية الأكاديمية للمعلم.</li>
-                        </ul>
-                    </div>
-                    <div class="info-box teacher-border">
-                        <h4>4. إدارة ديناميكية الفريق (Team Dynamics)</h4>
-                        <ul>
-                            <li>توزيع الأدوار داخل الفريق (قائد، باحث، مصمم، محلل بيانات) لضمان مشاركة كل طالب بفاعلية.</li>
-                            <li>التدخل المبكر لحل التعثر البحثي بتوجيه الطلاب لمصادر موثوقة في بنك المعرفة المصري.</li>
-                        </ul>
-                    </div>
-                </div>
+        <!-- ==================== بوابة المشرف ==================== -->
+        <div id="portal-teacher" class="portal">
+            <div class="sub-tabs">
+                <button class="sub-btn active" onclick="switchSubTab('tr', 'tr-dashboard', this)">📋 1. متابعة الفرق والاعتمادات</button>
+                <button class="sub-btn" onclick="switchSubTab('tr', 'tr-awareness', this)">🎓 2. دليل المعلم في نظام STEM</button>
             </div>
-        </div>
-    </div>
 
-    <!-- ==================== 3. بوابة ولي الأمر ==================== -->
-    <div id="portal-parent" class="portal">
-        <div class="sub-tabs">
-            <button class="sub-btn active" onclick="switchSubTab('pr', 'pr-tracking', this)">📊 1. متابعة ابني والتكاليف</button>
-            <button class="sub-btn" onclick="switchSubTab('pr', 'pr-awareness', this)">💡 2. ما هو نظام STEM ومستقبل ابني؟ (مختصر)</button>
-        </div>
-
-        <div id="pr-tracking" class="pr-sub-content">
-            <div class="grid-2">
+            <div id="tr-dashboard" class="tr-sub-content">
                 <div class="card">
-                    <h3>👨‍👩‍👦 ملخص أداء ابنك في مشروع الـ Capstone</h3>
-                    <p><strong>اسم الطالب:</strong> أحمد محمد | <strong>المشرف المسؤول:</strong> أ.د/ لمياء فاروق</p>
-                    <p><strong>حالة المشروع:</strong> <span class="badge badge-green">منتظم ومتقدم عن الجدول الزمني</span></p>
-                    
-                    <h4>آخر تقييم وتوجيه من مشرف المدرسة:</h4>
-                    <div id="parentMentorView" class="alert-box" style="background:#f3e8ff; border-color:#7c3aed;">
-                        <strong>📌 رسالة المشرف:</strong>
-                        <p style="margin:5px 0 0 0;">فكرة استغلال مخلفات الشاي ممتازة بيئياً. يُنصح بإجراء اختبار التحلل البيولوجي في التربة ومقارنته بالبلاستيك التقليدي.</p>
-                    </div>
+                    <label><strong>اختر الطالب / الفريق الذي تريد مراجعته وتقييمه:</strong></label>
+                    <select id="mentorSelectedStudent" onchange="renderMentorView()"></select>
                 </div>
 
                 <div class="card">
-                    <h3>💰 متابعة التكاليف والخامات المطلوبة (الشفافية المالية)</h3>
-                    <p style="font-size:13px; color:#475569;">توضح هذه القائمة الخامات الفعلية وحالة اعتمادها من مشرف المدرسة لضمان أمان ابنك:</p>
+                    <h3>🛡️ اعتماد خامات الأمان للفريق المحدد</h3>
                     <table>
-                        <thead><tr><th>الخامة</th><th>التكلفة</th><th>اعتماد المشرف والأمان</th></tr></thead>
-                        <tbody id="parentMatTable"></tbody>
+                        <thead><tr><th>الخامة</th><th>التكلفة</th><th>الحالة</th><th>إجراء المشرف</th></tr></thead>
+                        <tbody id="teacherMatTable"></tbody>
                     </table>
-                    <div id="parentTotalBox" style="margin-top:15px; padding:12px; background:#f3e8ff; border-radius:8px; font-weight:bold; color:var(--parent);"></div>
+                </div>
+
+                <div class="grid-2">
+                    <div class="card">
+                        <h3>📋 تقييم الفريق (STEM Capstone Rubric)</h3>
+                        <label>درجة الابتكار (من 10):</label>
+                        <input type="number" id="scoreNovelty" value="9" max="10" min="0">
+                        <label>درجة المنهجية (من 10):</label>
+                        <input type="number" id="scoreMethod" value="8" max="10" min="0">
+                        <label>توجيهات المشرف (تصل لهذا الطالب وولي أمره فقط):</label>
+                        <textarea id="mentorNoteInput" rows="3" placeholder="اكتب توجيهاتك لهذا الطالب..."></textarea>
+                        <button class="btn btn-teacher" onclick="submitTeacherEvaluation()">اعتماد التقييم وإرساله</button>
+                    </div>
+                    <div class="card">
+                        <h3>📊 سجل توجيهات هذا الطالب</h3>
+                        <div id="teacherFeedbackLog"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="tr-awareness" class="tr-sub-content" style="display:none;">
+                <div class="card">
+                    <h3>🎓 دور المعلم والمشرف في نظام STEM</h3>
+                    <div class="grid-2" style="margin-top:15px;">
+                        <div class="info-box teacher-border">
+                            <h4>1. المُيسّر (Facilitator)</h4>
+                            <ul>
+                                <li>توجيه الطلاب بأسئلة محفزة للتفكير بدلاً من إعطاء حلول جاهزة.</li>
+                                <li>ربط نواتج التعلم بالتطبيق العملي في مشروع الـ Capstone.</li>
+                            </ul>
+                        </div>
+                        <div class="info-box teacher-border">
+                            <h4>2. التقييم المستمر والمميزات المهنية</h4>
+                            <ul>
+                                <li>متابعة الأصالة والالتزام بمعايير الأمان المعملي.</li>
+                                <li>فرص تدريب وتطوير مهني والإشراف على أبحاث ومسابقات دولية.</li>
+                            </ul>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
 
-        <div id="pr-awareness" class="pr-sub-content" style="display:none;">
-            <div class="card">
-                <h3>💡 دليل ولي الأمر المختصر: نظام STEM ومستقبل ابنك</h3>
-                <p style="color:#475569; font-size:14px;">ملخص سريع يوضح لك طبيعة دراسة ابنك وكيف يضمن له هذا النظام مستقبلاً جامعياً متميزاً:</p>
-                
-                <div class="grid-2" style="margin-top:15px;">
-                    <div class="info-box parent-border">
-                        <h4>🏫 ما هو نظام STEM ببساطة؟</h4>
-                        <ul>
-                            <li>نظام تعليمي للمتفوقين يعتمد على <strong>الفهم والتطبيق العملي</strong> بدلاً من الحفظ والدروس الخصوصية.</li>
-                            <li>يقيم الطالب في سكن مدرسي آمن ومجهز بالكامل طوال أيام الدراسة (من الأحد للخميس) تحت إشراف تربوي كامل.</li>
-                        </ul>
+        <!-- ==================== بوابة ولي الأمر ==================== -->
+        <div id="portal-parent" class="portal">
+            <div class="sub-tabs">
+                <button class="sub-btn active" onclick="switchSubTab('pr', 'pr-tracking', this)">📊 1. متابعة ابني والتكاليف</button>
+                <button class="sub-btn" onclick="switchSubTab('pr', 'pr-awareness', this)">💡 2. ملخص نظام STEM والمستقبل</button>
+            </div>
+
+            <div id="pr-tracking" class="pr-sub-content">
+                <div class="grid-2">
+                    <div class="card">
+                        <h3>👨‍👩‍👦 ملخص أداء الطالب المرتبط بحسابك</h3>
+                        <p><strong>اسم الطالب:</strong> <span id="prStudentName"></span></p>
+                        <p><strong>المشروع:</strong> <span id="prProjectName"></span></p>
+                        <p><strong>نسبة الإنجاز:</strong> <span id="prProgressText" class="badge badge-green"></span></p>
+                        <h4>آخر رسالة من مشرف المدرسة:</h4>
+                        <div id="parentMentorView" class="alert-box" style="background:#f3e8ff; border-color:#7c3aed;"></div>
                     </div>
 
-                    <div class="info-box parent-border">
-                        <h4>📝 كيف يُقيّم ابني ويدخل الجامعة؟</h4>
-                        <ul>
-                            <li><strong>60% من الدرجة</strong> على مشروع البحث العلمي (Capstone) الذي ينفذه مع فريقه، و<strong>40%</strong> على الامتحانات.</li>
-                            <li>له <strong>تنسيق جامعي خاص (النسبة المرنة)</strong> يضمن له مقاعد في كليات الطب والهندسة والعلوم والحاسبات دون منافسة ظالمة مع نظام الثانوية العامة التقليدي.</li>
-                        </ul>
+                    <div class="card">
+                        <h3>💰 خامات وتكاليف هذا الطالب فقط</h3>
+                        <table>
+                            <thead><tr><th>الخامة</th><th>التكلفة</th><th>اعتماد المشرف</th></tr></thead>
+                            <tbody id="parentMatTable"></tbody>
+                        </table>
+                        <div id="parentTotalBox" style="margin-top:15px; padding:12px; background:#f3e8ff; border-radius:8px; font-weight:bold; color:var(--parent);"></div>
                     </div>
+                </div>
+            </div>
 
-                    <div class="info-box parent-border">
-                        <h4>🌟 أهم المميزات والفرص بعد التخرج</h4>
-                        <ul>
-                            <li><strong>داخل مصر:</strong> فرص كبيرة للحصول على <strong>منح دراسية مجانية أو مخفضة</strong> في كبرى الجامعات (مثل جامعة زويل، النيل، والجامعة الأمريكية).</li>
-                            <li><strong>خارج مصر:</strong> ملفه البحثي يؤهله للحصول على <strong>منح كاملة للدراسة في أمريكا وأوروبا</strong>.</li>
-                        </ul>
-                    </div>
-
-                    <div class="info-box parent-border">
-                        <h4>🤝 دورك كولي أمر (في 3 نقاط)</h4>
-                        <ul>
-                            <li>ادعمه معنوياً ولا تقلق من صعوبة المناهج في البداية؛ فالتجربة والخطأ جزء أساسي من تعلمه.</li>
-                            <li>تابع تكاليف خامات المشروع من خلال هذه المنصة لتجنب أي مصاريف غير معتمدة.</li>
-                            <li>شجعه على شرح فكرة مشروعه لك ببساطة؛ فهذا يرفع ثقته بنفسه.</li>
-                        </ul>
+            <div id="pr-awareness" class="pr-sub-content" style="display:none;">
+                <div class="card">
+                    <h3>💡 ملخص سريع لولي الأمر: نظام STEM وفرص المستقبل</h3>
+                    <div class="grid-2" style="margin-top:15px;">
+                        <div class="info-box parent-border">
+                            <h4>🏫 ما هو النظام وكيف يُقيّم؟</h4>
+                            <ul>
+                                <li>تعليم متطور يعتمد على الفهم والمشاريع البحثية (60% Capstone + 40% امتحانات) مع سكن آمن وتنسيق جامعي مخصص.</li>
+                            </ul>
+                        </div>
+                        <div class="info-box parent-border">
+                            <h4>🌟 مميزاته وفرصه داخل وخارج مصر</h4>
+                            <ul>
+                                <li>يؤهل لمنح جامعية قوية داخل مصر (زويل، النيل، AUC، E-JUST...) ومنح دولية بالخارج.</li>
+                            </ul>
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
+
     </div>
-
 </div>
 
 <script>
-    let materialsList = [
-        { id: 1, name: "جلسرين نباتي طبي", cost: 65, status: "approved", label: "آمن ومعتمد من المشرف" },
-        { id: 2, name: "أطباق بتري زجاجية (3 قطع)", cost: 90, status: "approved", label: "متوفر بمعمل المدرسة" }
-    ];
+    const DB_KEY = "stem_capstone_360_db_v1";
 
-    function renderMaterials() {
-        const stTable = document.getElementById('studentMatTable');
-        const trTable = document.getElementById('teacherMatTable');
-        const prTable = document.getElementById('parentMatTable');
-        
-        stTable.innerHTML = '';
-        trTable.innerHTML = '';
-        prTable.innerHTML = '';
+    const defaultData = {
+        users: [
+            { id: "u_st_1", name: "أحمد محمد", email: "ahmed@stem.edu", pass: "1234", role: "student", projectTitle: "إنتاج بوليمر حيوي من مخلفات الشاي" },
+            { id: "u_st_2", name: "سارة علي", email: "sara@stem.edu", pass: "1234", role: "student", projectTitle: "توليد طاقة نظيفة من المخلفات العضوية" },
+            { id: "u_tr_1", name: "أ.د/ لمياء فاروق", email: "mentor@stem.edu", pass: "1234", role: "teacher" },
+            { id: "u_pr_1", name: "ولي أمر أحمد محمد", email: "parent.ahmed@stem.edu", pass: "1234", role: "parent", linkedStudentId: "u_st_1" },
+            { id: "u_pr_2", name: "ولي أمر سارة علي", email: "parent.sara@stem.edu", pass: "1234", role: "parent", linkedStudentId: "u_st_2" }
+        ],
+        studentData: {
+            "u_st_1": {
+                progress: 45,
+                tasks: [
+                    { id: 1, title: "مراجعة أبحاث السليلوز النباتي", stage: 1 },
+                    { id: 2, title: "تحديد نسب الشاي والجلسرين", stage: 2 },
+                    { id: 3, title: "تحضير عينات البوليمر الحيوي", stage: 3 }
+                ],
+                materials: [
+                    { id: 101, name: "جلسرين نباتي طبي", cost: 65, status: "approved", label: "آمن ومعتمد" },
+                    { id: 102, name: "أطباق بتري زجاجية", cost: 90, status: "approved", label: "متوفر بالمعمل" }
+                ],
+                feedbacks: [
+                    { score: "8.5/10", note: "فكرة جيدة، يُنصح بقياس معدل التحلل البيولوجي في التربة." }
+                ]
+            },
+            "u_st_2": {
+                progress: 30,
+                tasks: [
+                    { id: 201, title: "دراسة الخلايا الوقودية الحيوية", stage: 1 },
+                    { id: 202, title: "تصميم دائرة قياس الجهد الكهربائي", stage: 2 }
+                ],
+                materials: [
+                    { id: 203, name: "أقطاب جرافيت", cost: 120, status: "pending", label: "آمن ومعتمد" }
+                ],
+                feedbacks: [
+                    { score: "8.0/10", note: "بداية موفقة، راجع استقرار التيار الناتج على مدار 24 ساعة." }
+                ]
+            }
+        }
+    };
 
-        let totalCost = 0;
-        let pendingCount = 0;
+    function loadDB() {
+        const raw = localStorage.getItem(DB_KEY);
+        if (!raw) {
+            localStorage.setItem(DB_KEY, JSON.stringify(defaultData));
+            return JSON.parse(JSON.stringify(defaultData));
+        }
+        return JSON.parse(raw);
+    }
 
-        materialsList.forEach(item => {
-            if (item.status !== 'rejected') totalCost += Number(item.cost);
-            if (item.status === 'pending') pendingCount++;
+    function saveDB(db) {
+        localStorage.setItem(DB_KEY, JSON.stringify(db));
+    }
 
-            let badgeHtml = '';
-            if (item.status === 'approved') badgeHtml = `<span class="badge badge-green">✅ ${item.label}</span>`;
-            else if (item.status === 'rejected') badgeHtml = `<span class="badge badge-red">❌ مرفوض (غير آمن/بديل متاح)</span>`;
-            else badgeHtml = `<span class="badge badge-blue">⏳ قيد مراجعة المشرف</span>`;
+    let db = loadDB();
+    let currentUser = null;
+    let selectedAuthRole = "student";
 
-            const commonRow = `<tr><td>${item.name}</td><td>${item.cost} جنيه</td><td>${badgeHtml}</td></tr>`;
-            stTable.insertAdjacentHTML('beforeend', commonRow);
-            prTable.insertAdjacentHTML('beforeend', commonRow);
+    function selectAuthRole(role) {
+        selectedAuthRole = role;
+        document.querySelectorAll(".role-card-btn").forEach(b => b.classList.remove("active"));
+        const map = { student: "st", teacher: "tr", parent: "pr" };
+        document.getElementById("sel-role-" + role).classList.add("active", map[role]);
 
-            const teacherRow = `
-                <tr>
-                    <td><strong>${item.name}</strong></td>
-                    <td>${item.cost} جنيه</td>
-                    <td>${badgeHtml}</td>
-                    <td>
-                        <button class="btn-approve" onclick="updateMatStatus(${item.id}, 'approved')">✅ اعتماد</button>
-                        <button class="btn-reject" onclick="updateMatStatus(${item.id}, 'rejected')">❌ رفض</button>
-                    </td>
-                </tr>
-            `;
-            trTable.insertAdjacentHTML('beforeend', teacherRow);
-        });
+        const btnClass = role === "student" ? "btn btn-student" : (role === "teacher" ? "btn btn-teacher" : "btn btn-parent");
+        const roleLabel = role === "student" ? "بوابة الطالب" : (role === "teacher" ? "بوابة المشرف" : "بوابة ولي الأمر");
+        document.getElementById("loginSubmitBtn").className = btnClass;
+        document.getElementById("loginSubmitBtn").innerText = "دخول إلى " + roleLabel;
+        document.getElementById("regSubmitBtn").className = btnClass;
 
-        const pendingBadge = document.getElementById('pendingBadge');
-        if (pendingCount > 0) {
-            pendingBadge.style.display = 'inline-block';
-            pendingBadge.innerText = pendingCount + ' طلب';
+        document.getElementById("regStudentFields").style.display = role === "student" ? "block" : "none";
+        document.getElementById("regParentFields").style.display = role === "parent" ? "block" : "none";
+        populateStudentSelects();
+    }
+
+    function switchAuthMode(mode) {
+        document.getElementById("tab-login").classList.toggle("active", mode === "login");
+        document.getElementById("tab-register").classList.toggle("active", mode === "register");
+        document.getElementById("loginForm").style.display = mode === "login" ? "block" : "none";
+        document.getElementById("registerForm").style.display = mode === "register" ? "block" : "none";
+    }
+
+    function fillDemo(role, email, pass) {
+        selectAuthRole(role);
+        switchAuthMode("login");
+        document.getElementById("loginEmail").value = email;
+        document.getElementById("loginPass").value = pass;
+    }
+
+    function populateStudentSelects() {
+        const students = db.users.filter(u => u.role === "student");
+        const regSel = document.getElementById("regLinkedStudent");
+        const mentorSel = document.getElementById("mentorSelectedStudent");
+        if (regSel) {
+            regSel.innerHTML = students.map(s => `<option value="${s.id}">${s.name} — (${s.projectTitle})</option>`).join("");
+        }
+        if (mentorSel) {
+            const prev = mentorSel.value;
+            mentorSel.innerHTML = students.map(s => `<option value="${s.id}">${s.name} — ${s.projectTitle}</option>`).join("");
+            if (prev && students.some(s => s.id === prev)) mentorSel.value = prev;
+        }
+    }
+
+    function handleLogin(e) {
+        e.preventDefault();
+        const email = document.getElementById("loginEmail").value.trim().toLowerCase();
+        const pass = document.getElementById("loginPass").value.trim();
+
+        const user = db.users.find(u => u.email.toLowerCase() === email && u.pass === pass && u.role === selectedAuthRole);
+        if (!user) {
+            alert("بيانات الدخول غير صحيحة أو غير مطابقة للفئة المختارة. جرّب أحد الحسابات التجريبية بالأسفل أو أنشئ حساباً جديداً.");
+            return;
+        }
+        loginAs(user);
+    }
+
+    function handleRegister(e) {
+        e.preventDefault();
+        const name = document.getElementById("regName").value.trim();
+        const email = document.getElementById("regEmail").value.trim().toLowerCase();
+        const pass = document.getElementById("regPass").value.trim();
+
+        if (db.users.some(u => u.email.toLowerCase() === email)) {
+            alert("هذا البريد الإلكتروني مسجل بالفعل.");
+            return;
+        }
+
+        const newUser = {
+            id: "u_" + Date.now(),
+            name,
+            email,
+            pass,
+            role: selectedAuthRole
+        };
+
+        if (selectedAuthRole === "student") {
+            newUser.projectTitle = document.getElementById("regProject").value.trim() || "مشروع STEM Capstone جديد";
+            db.studentData[newUser.id] = {
+                progress: 15,
+                tasks: [{ id: Date.now() + 1, title: "تحديد المشكلة والبحث المبدئي", stage: 1 }],
+                materials: [],
+                feedbacks: []
+            };
+        } else if (selectedAuthRole === "parent") {
+            newUser.linkedStudentId = document.getElementById("regLinkedStudent").value;
+        }
+
+        db.users.push(newUser);
+        saveDB(db);
+        loginAs(newUser);
+    }
+
+    function loginAs(user) {
+        currentUser = user;
+        document.getElementById("authScreen").style.display = "none";
+        document.getElementById("appShell").style.display = "block";
+
+        const roleNames = { student: "طالب", teacher: "مشرف أكاديمي", parent: "ولي أمر" };
+        document.getElementById("activeUserBadge").innerText = `${user.name} (${roleNames[user.role]})`;
+
+        document.querySelectorAll(".portal").forEach(p => p.classList.remove("active"));
+        document.getElementById("portal-" + user.role).classList.add("active");
+
+        const hero = document.getElementById("heroBanner");
+        if (user.role === "student") {
+            hero.className = "hero student-theme";
+            document.getElementById("heroTitle").innerText = "بوابة الطالب — مساحة العمل الخاصة بك";
+            document.getElementById("heroDesc").innerText = "إدارة مشروعك ومهامك وخاماتك بشكل مستقل عن باقي الطلاب";
+            renderStudentPortal();
+        } else if (user.role === "teacher") {
+            hero.className = "hero teacher-theme";
+            document.getElementById("heroTitle").innerText = "بوابة المشرف الأكاديمي — متابعة وتقييم الفرق";
+            document.getElementById("heroDesc").innerText = "اختر أي طالب لمراجعة خاماته وإرسال التوجيهات الخاصة به";
+            populateStudentSelects();
+            renderMentorView();
         } else {
-            pendingBadge.style.display = 'none';
-        }
-
-        const perStudent = Math.round(totalCost / 3);
-        document.getElementById('parentTotalBox').innerHTML = `
-            إجمالي تكلفة الخامات المعتمدة للفريق: ${totalCost} جنيه <br>
-            <span style="font-size:13px;">نصيب الطالب الواحد (مقسمة على 3 طلاب): ~ ${perStudent} جنيه</span>
-        `;
-    }
-
-    function addMaterial() {
-        const name = document.getElementById('matName').value.trim();
-        const cost = document.getElementById('matCost').value.trim();
-        if (!name || !cost) return;
-
-        materialsList.push({
-            id: Date.now(),
-            name: name,
-            cost: Number(cost),
-            status: 'pending',
-            label: 'آمن ومعتمد من المشرف'
-        });
-
-        document.getElementById('matName').value = '';
-        document.getElementById('matCost').value = '';
-        renderMaterials();
-    }
-
-    function updateMatStatus(id, newStatus) {
-        const item = materialsList.find(m => m.id === id);
-        if (item) {
-            item.status = newStatus;
-            renderMaterials();
+            hero.className = "hero parent-theme";
+            document.getElementById("heroTitle").innerText = "بوابة ولي الأمر — متابعة الطالب المرتبط بحسابك";
+            document.getElementById("heroDesc").innerText = "عرض تقدم وميزانية وتقييمات الطالب الخاص بك فقط";
+            renderParentPortal();
         }
     }
 
-    function switchRole(role) {
-        document.querySelectorAll('.portal').forEach(p => p.classList.remove('active'));
-        document.getElementById('portal-' + role).classList.add('active');
-
-        document.querySelectorAll('.role-btn').forEach(b => b.className = 'role-btn');
-        document.getElementById('btn-role-' + role).classList.add('active-' + role);
-
-        const hero = document.getElementById('heroBanner');
-        const title = document.getElementById('heroTitle');
-        const desc = document.getElementById('heroDesc');
-
-        if (role === 'student') {
-            hero.className = 'hero student-theme';
-            title.innerText = 'مساحة الابتكار وإدارة مشاريع الـ Capstone للطلاب';
-            desc.innerText = 'حوّل فكرتك العلمية إلى نموذج هندسي مبتكر خطوة بخطوة مع أدوات العصف الذهني والمحاكاة';
-        } else if (role === 'teacher') {
-            hero.className = 'hero teacher-theme';
-            title.innerText = 'لوحة الإشراف الأكاديمي والتقييم المعياري (Mentor Hub)';
-            desc.innerText = 'تابع تقدم الفرق البحثية، اعتمد خامات الأمان، وقدّم تغذية راجعة فورية للطلاب وأولياء الأمور';
-        } else {
-            hero.className = 'hero parent-theme';
-            title.innerText = 'بوابة متابعة ولي الأمر (Parent Engagement Portal)';
-            desc.innerText = 'اطّلع على تطور مهارات ابنك، توجيهات المشرفين، وتكاليف الخامات بكل شفافية وأمان';
-        }
+    function logout() {
+        currentUser = null;
+        document.getElementById("appShell").style.display = "none";
+        document.getElementById("authScreen").style.display = "flex";
     }
 
     function switchSubTab(prefix, tabId, btn) {
-        document.querySelectorAll('.' + prefix + '-sub-content').forEach(c => c.style.display = 'none');
-        document.getElementById(tabId).style.display = 'block';
-        btn.parentElement.querySelectorAll('.sub-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
+        document.querySelectorAll("." + prefix + "-sub-content").forEach(c => c.style.display = "none");
+        document.getElementById(tabId).style.display = "block";
+        btn.parentElement.querySelectorAll(".sub-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
     }
 
-    // دالة التحليل الذكي المزدوجة (Gemini API الحقيقي + المحلل الذكي السياقي)
-    async function analyzeIdea() {
-        const idea = document.getElementById('stIdeaInput').value.trim();
-        const challengeText = document.getElementById('stChallenge').options[document.getElementById('stChallenge').selectedIndex].text;
-        const challengeVal = document.getElementById('stChallenge').value;
-        const apiKey = document.getElementById('geminiApiKey').value.trim();
-        const out = document.getElementById('aiAnalysisOutput');
-        const btn = document.getElementById('analyzeBtn');
+    function renderStudentPortal() {
+        const stData = db.studentData[currentUser.id];
+        document.getElementById("stProjectTitle").innerText = currentUser.projectTitle;
+        document.getElementById("stOwnerInfo").innerText = `الطالب: ${currentUser.name} | البريد: ${currentUser.email}`;
 
-        if (!idea) {
-            alert('من فضلك اكتب وصفاً لفكرتك أولاً!');
-            return;
+        const bar = document.getElementById("globalProgress");
+        bar.style.width = stData.progress + "%";
+        bar.innerText = stData.progress + "%";
+
+        const stages = ["1. تحديد المشكلة والبحث", "2. توليد الحلول والتصميم", "3. بناء النموذج", "4. الاختبار والتطوير"];
+        const board = document.getElementById("stKanbanBoard");
+        board.innerHTML = "";
+        for (let s = 1; s <= 4; s++) {
+            const col = document.createElement("div");
+            col.className = "k-col";
+            col.innerHTML = `<h4>${stages[s - 1]}</h4>`;
+            stData.tasks.filter(t => t.stage === s).forEach(t => {
+                const moveBtn = s < 4 ? `<br><button class="btn-sm" onclick="advanceStudentTask(${t.id})">نقل للمرحلة التالية ⬅</button>` : "";
+                col.innerHTML += `<div class="k-item">${t.title}${moveBtn}</div>`;
+            });
+            board.appendChild(col);
         }
 
-        // 1. إذا قام المستخدم بإدخال Gemini API Key حقيقي
-        if (apiKey) {
-            btn.disabled = true;
-            btn.innerText = '⏳ جاري التحليل بالذكاء الاصطناعي...';
-            out.innerHTML = '<p style="color:#0284c7;">⏳ جاري الاتصال بـ Gemini لتحليل فكرتك علمياً وهندسياً...</p>';
-
-            const prompt = `أنت مشرف أكاديمي خبير في مشاريع STEM Capstone. طالب كتب هذه الفكرة: "${idea}" تحت تحدي "${challengeText}".
-            أعطني رداً مختصراً ومنظماً باللغة العربية بصيغة HTML فقط (بدون markdown) يتضمن:
-            1. مؤشر الأصالة والابتكار من 100% مع سبب التقييم.
-            2. توصية علمية وهندسية محددة جداً لتطوير هذه الفكرة (اذكر المستشعرات أو المواد أو القياسات العلمية المناسبة لهذه الفكرة تحديداً).
-            3. تنبيه لتجنب التكرار مع مشاريع سابقة في نفس مجال هذه الفكرة تحديداً، وكيف يجعل الطالب فكرته فريدة.`;
-
-            try {
-                const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        contents: [{ parts: [{ text: prompt }] }]
-                    })
-                });
-                const data = await response.json();
-                if (data.candidates && data.candidates[0]) {
-                    const aiText = data.candidates[0].content.parts[0].text.replace(/```html|```/g, '');
-                    out.innerHTML = `<div class="alert-box"><span class="badge badge-blue">✨ تحليل Gemini AI الحقيقي</span><div style="margin-top:10px;">${aiText}</div></div>`;
-                } else {
-                    throw new Error('تأكد من صحة الـ API Key');
-                }
-            } catch (err) {
-                out.innerHTML = `<div class="alert-box" style="border-color:#dc2626; background:#fef2f2;">❌ حدث خطأ في الاتصال بـ API: ${err.message}. تأكد من المفتاح أو اترك الخانة فارغة لاستخدام المحلل الذكي الداخلي.</div>`;
-            } finally {
-                btn.disabled = false;
-                btn.innerText = 'تحليل الفكرة وقياس درجة الابتكار';
-            }
-            return;
-        }
-
-        // 2. المحلل الذكي السياقي (Offline Smart Analyzer) يقرأ الكلمات المفتاحية في الفكرة
-        let score = "84%";
-        let sciTip = "";
-        let noveltyTip = "";
-
-        if (idea.includes("قلب") || idea.includes("نبض") || idea.includes("ضغط") || idea.includes("مريض") || idea.includes("منازل")) {
-            score = "89%";
-            sciTip = "استخدام مستشعرات بصرية حيوية (مثل <b>MAX30102</b> أو <b>AD8232 ECG</b>) متصلة بمتحكم <b>ESP32</b> لإرسال قراءات النبض ونسبة الأكسجين لحظياً عبر تطبيق للطبيب، مع معايرة القراءات بجهاز طبي معتمد لحساب نسبة الخطأ (Error Rate).";
-            noveltyTip = "معظم المشاريع السابقة اكتفت بقياس النبض محلياً على شاشة LCD؛ إضافة <b>نظام إنذار مبكر (Alert System)</b> عند اضطراب النبض عن بُعد يرفع درجة ابتكار مشروعك.";
-        } else if (idea.includes("بكتيريا") || idea.includes("جروح") || idea.includes("مضاد") || idea.includes("عدوى")) {
-            score = "87%";
-            sciTip = "إجراء اختبار تثبيط النمو البكتيري (Antibacterial Disk Diffusion Assay) وقياس قطر منطقة التثبيط (Zone of Inhibition) بالمليمتر ومقارنتها بمضاد حيوي قياسي.";
-            noveltyTip = "تأكد من اختبار الفعالية على أكثر من سلالة بكتيرية (موجبة وسالبة الجرام) لإثبات كفاءة الحل.";
-        } else if (idea.includes("بلاستيك") || idea.includes("بوليمر") || idea.includes("شاي") || idea.includes("مخلفات") || idea.includes("تدوير")) {
-            score = "88%";
-            sciTip = "اختبار قوة الشد (Tensile Strength) ومعدل التحلل البيولوجي في التربة خلال 30 يوماً، ومقارنة النتائج بالبلاستيك البترولي التقليدي.";
-            noveltyTip = "مشاريع سابقة استخدمت قشور الموز والنشا؛ استغلالك لمادة مختلفة وتحسين مقاومتها للماء يمثل ميزة تنافسية واضحة.";
-        } else if (idea.includes("مياه") || idea.includes("فلتر") || idea.includes("تحلية") || idea.includes("تلوث")) {
-            score = "86%";
-            sciTip = "قياس معاملات جودة المياه قبل وبعد المعالجة (TDS, pH, Turbidity, والملوثات البيولوجية) باستخدام مستشعرات دقيقة وعرض منحنى الكفاءة.";
-            noveltyTip = "ركز على تقليل تكلفة الفلتر وسهولة إعادة تنشيط المادة الممتزة ليكون قابلاً للتطبيق في القرى.";
-        } else if (idea.includes("طاقة") || idea.includes("شمسية") || idea.includes("كهرباء") || idea.includes("بطارية")) {
-            score = "85%";
-            sciTip = "حساب كفاءة تحويل الطاقة (Energy Conversion Efficiency) بالوات تحت ظروف تشغيل مختلفة ومقارنة التكلفة بالكيلووات مع المصادر التقليدية.";
-            noveltyTip = "دمج نظام تتبع ذكي أو تخزين هجين يزيد من أصالة التصميم الهندسي.";
-        } else {
-            // رد عام ذكي يعتمد على التحدي المختار ونص الطالب
-            if (challengeVal === 'health') sciTip = "تحديد المتغيرات الحيوية القابلة للقياس بدقة (Vital Signs / Biomarkers) وإجراء تجارب مقارنة مع عينة ضابطة (Control Group).";
-            else if (challengeVal === 'waste') sciTip = "قياس نسبة تقليل المخلفات وكفاءة المادة الناتجة مقارنة بالبدائل التجارية المتاحة في السوق.";
-            else if (challengeVal === 'water') sciTip = "قياس نسبة إزالة الملوثات ودرجة نقاء المياه وفق معايير منظمة الصحة العالمية (WHO).";
-            else sciTip = "قياس معامل الكفاءة واستهلاك الطاقة للنموذج الأولي ومقارنته بالحلول التقليدية.";
-            
-            noveltyTip = `فكرتك حول <b>"${idea.substring(0, 45)}..."</b> واعدة؛ احرص على توثيق 3 فروق جوهرية تميز تصميمك عن الحلول التقليدية في الـ Portfolio.`;
-        }
-
-        out.innerHTML = `
-            <div class="alert-box">
-                <div style="display:flex; justify-content:space-between; align-items:center;">
-                    <strong>🎯 مؤشر الأصالة والابتكار (Innovation Score):</strong>
-                    <span class="badge badge-green" style="font-size:15px;">${score}</span>
-                </div>
-                <p style="margin:10px 0;"><strong>🔬 التوصية العلمية والهندسية المخصصة لفكرتك:</strong><br>${sciTip}</p>
-                <p style="margin:0; font-size:13px; color:#334155;"><strong>⚠️ تحليل الأصالة وتجنب التكرار:</strong><br>${noveltyTip}</p>
-            </div>
-        `;
+        const tbody = document.getElementById("studentMatTable");
+        tbody.innerHTML = "";
+        stData.materials.forEach(m => {
+            const badge = m.status === "approved"
+                ? `<span class="badge badge-green">✅ ${m.label}</span>`
+                : (m.status === "rejected" ? `<span class="badge badge-red">❌ مرفوض</span>` : `<span class="badge badge-blue">⏳ قيد المراجعة</span>`);
+            tbody.innerHTML += `<tr><td>${m.name}</td><td>${m.cost} جنيه</td><td>${badge}</td></tr>`;
+        });
     }
 
-    let progressVal = 45;
     function addEdpTask() {
-        const input = document.getElementById('newTaskText');
-        if (!input.value.trim()) return;
-        const div = document.createElement('div');
-        div.className = 'k-item';
-        div.innerHTML = `${input.value}<br><button class="btn-sm" onclick="advanceTask(this, 'stage-2')">نقل للتصميم ⬅</button>`;
-        document.getElementById('stage-1').appendChild(div);
-        input.value = '';
+        const inp = document.getElementById("newTaskText");
+        if (!inp.value.trim()) return;
+        db.studentData[currentUser.id].tasks.push({ id: Date.now(), title: inp.value.trim(), stage: 1 });
+        inp.value = "";
+        saveDB(db);
+        renderStudentPortal();
     }
 
-    function advanceTask(btn, nextStage) {
-        const item = btn.parentElement;
-        document.getElementById(nextStage).appendChild(item);
-        if (nextStage === 'stage-2') btn.setAttribute('onclick', "advanceTask(this, 'stage-3')");
-        else if (nextStage === 'stage-3') btn.setAttribute('onclick', "advanceTask(this, 'stage-4')");
-        else if (nextStage === 'stage-4') {
-            btn.remove();
-            progressVal = Math.min(100, progressVal + 15);
-            const bar = document.getElementById('globalProgress');
-            bar.style.width = progressVal + '%';
-            bar.innerText = progressVal + '%';
+    function advanceStudentTask(taskId) {
+        const stData = db.studentData[currentUser.id];
+        const task = stData.tasks.find(t => t.id === taskId);
+        if (task && task.stage < 4) {
+            task.stage += 1;
+            if (task.stage === 4) stData.progress = Math.min(100, stData.progress + 15);
+            saveDB(db);
+            renderStudentPortal();
+        }
+    }
+
+    function addMaterial() {
+        const name = document.getElementById("matName").value.trim();
+        const cost = Number(document.getElementById("matCost").value.trim());
+        if (!name || !cost) return;
+        db.studentData[currentUser.id].materials.push({
+            id: Date.now(),
+            name,
+            cost,
+            status: "pending",
+            label: "آمن ومعتمد"
+        });
+        document.getElementById("matName").value = "";
+        document.getElementById("matCost").value = "";
+        saveDB(db);
+        renderStudentPortal();
+    }
+
+    function renderMentorView() {
+        const stId = document.getElementById("mentorSelectedStudent").value;
+        const stData = db.studentData[stId];
+        const trTable = document.getElementById("teacherMatTable");
+        trTable.innerHTML = "";
+
+        stData.materials.forEach(m => {
+            const badge = m.status === "approved"
+                ? `<span class="badge badge-green">✅ معتمد</span>`
+                : (m.status === "rejected" ? `<span class="badge badge-red">❌ مرفوض</span>` : `<span class="badge badge-blue">⏳ قيد المراجعة</span>`);
+            trTable.innerHTML += `
+                <tr>
+                    <td><strong>${m.name}</strong></td>
+                    <td>${m.cost} جنيه</td>
+                    <td>${badge}</td>
+                    <td>
+                        <button class="btn-approve" onclick="setMatDecision('${stId}', ${m.id}, 'approved')">✅ اعتماد</button>
+                        <button class="btn-reject" onclick="setMatDecision('${stId}', ${m.id}, 'rejected')">❌ رفض</button>
+                    </td>
+                </tr>
+            `;
+        });
+
+        const log = document.getElementById("teacherFeedbackLog");
+        if (!stData.feedbacks.length) {
+            log.innerHTML = `<p style="color:#64748b;">لا توجد توجيهات سابقة لهذا الطالب.</p>`;
+        } else {
+            log.innerHTML = stData.feedbacks.slice().reverse().map(f => `
+                <div class="alert-box">
+                    <strong>تقييم (${f.score}):</strong>
+                    <p style="margin:4px 0 0 0;">${f.note}</p>
+                </div>
+            `).join("");
+        }
+    }
+
+    function setMatDecision(stId, matId, status) {
+        const mat = db.studentData[stId].materials.find(m => m.id === matId);
+        if (mat) {
+            mat.status = status;
+            saveDB(db);
+            renderMentorView();
         }
     }
 
     function submitTeacherEvaluation() {
-        const nScore = document.getElementById('scoreNovelty').value;
-        const mScore = document.getElementById('scoreMethod').value;
-        const note = document.getElementById('mentorNoteInput').value.trim();
-
+        const stId = document.getElementById("mentorSelectedStudent").value;
+        const nScore = parseFloat(document.getElementById("scoreNovelty").value) || 0;
+        const mScore = parseFloat(document.getElementById("scoreMethod").value) || 0;
+        const note = document.getElementById("mentorNoteInput").value.trim();
         if (!note) {
-            alert('اكتب توجيهاتك للفريق أولاً.');
+            alert("اكتب توجيهاتك أولاً.");
+            return;
+        }
+        const avg = ((nScore + mScore) / 2).toFixed(1) + "/10";
+        db.studentData[stId].feedbacks.push({ score: avg, note });
+        document.getElementById("mentorNoteInput").value = "";
+        saveDB(db);
+        renderMentorView();
+        alert("تم حفظ التقييم وإرساله لحساب هذا الطالب وولي أمره فقط.");
+    }
+
+    function renderParentPortal() {
+        const linkedStudent = db.users.find(u => u.id === currentUser.linkedStudentId);
+        const stData = db.studentData[currentUser.linkedStudentId];
+
+        document.getElementById("prStudentName").innerText = linkedStudent ? linkedStudent.name : "طالب مرتبط";
+        document.getElementById("prProjectName").innerText = linkedStudent ? linkedStudent.projectTitle : "";
+        document.getElementById("prProgressText").innerText = stData.progress + "%";
+
+        const lastFb = stData.feedbacks[stData.feedbacks.length - 1];
+        document.getElementById("parentMentorView").innerHTML = lastFb
+            ? `<strong>📌 رسالة المشرف (التقييم ${lastFb.score}):</strong><p style="margin:5px 0 0 0;">${lastFb.note}</p>`
+            : `<p style="margin:0;">لا توجد رسائل جديدة من المشرف حتى الآن.</p>`;
+
+        const prTable = document.getElementById("parentMatTable");
+        prTable.innerHTML = "";
+        let total = 0;
+        stData.materials.forEach(m => {
+            if (m.status !== "rejected") total += Number(m.cost);
+            const badge = m.status === "approved"
+                ? `<span class="badge badge-green">✅ معتمد</span>`
+                : (m.status === "rejected" ? `<span class="badge badge-red">❌ مرفوض</span>` : `<span class="badge badge-blue">⏳ قيد المراجعة</span>`);
+            prTable.innerHTML += `<tr><td>${m.name}</td><td>${m.cost} جنيه</td><td>${badge}</td></tr>`;
+        });
+        document.getElementById("parentTotalBox").innerText = `إجمالي التكلفة المعتمدة لهذا الطالب: ${total} جنيه`;
+    }
+
+    async function analyzeIdea() {
+        const idea = document.getElementById("stIdeaInput").value.trim();
+        const challengeText = document.getElementById("stChallenge").options[document.getElementById("stChallenge").selectedIndex].text;
+        const challengeVal = document.getElementById("stChallenge").value;
+        const apiKey = document.getElementById("geminiApiKey").value.trim();
+        const out = document.getElementById("aiAnalysisOutput");
+        const btn = document.getElementById("analyzeBtn");
+
+        if (!idea) {
+            alert("اكتب فكرتك أولاً.");
             return;
         }
 
-        const avg = ((parseFloat(nScore) + parseFloat(mScore)) / 2).toFixed(1);
-        const logHtml = `
+        if (apiKey) {
+            btn.disabled = true;
+            btn.innerText = "⏳ جاري التحليل...";
+            out.innerHTML = "<p>جاري تحليل الفكرة...</p>";
+            try {
+                const prompt = `حلل فكرة طالب STEM هذه: "${idea}" تحت تحدي "${challengeText}". أجب بالعربية بصيغة HTML مختصرة تتضمن درجة الابتكار من 100%، توصية علمية دقيقة للفكرة، وتنبيهاً لتجنب التكرار.`;
+                const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+                });
+                const data = await res.json();
+                const html = data.candidates[0].content.parts[0].text.replace(/```html|```/g, "");
+                out.innerHTML = `<div class="alert-box">${html}</div>`;
+            } catch (err) {
+                out.innerHTML = `<div class="alert-box" style="border-color:#dc2626; background:#fef2f2;">تعذر الاتصال بـ Gemini API، تحقق من المفتاح.</div>`;
+            } finally {
+                btn.disabled = false;
+                btn.innerText = "تحليل الفكرة وقياس الابتكار";
+            }
+            return;
+        }
+
+        let score = "85%";
+        let sciTip = "تحديد متغيرات قياس واضحة ومقارنة النتائج بعينة ضابطة.";
+        let noveltyTip = `فكرتك حول "${idea.substring(0, 40)}" تحتاج لتوضيح الفارق عن الحلول التقليدية.`;
+
+        if (idea.includes("قلب") || idea.includes("نبض") || idea.includes("ضغط")) {
+            score = "89%";
+            sciTip = "استخدام مستشعر نبض حيوي (مثل MAX30102 أو ECG) مع متحكم لإرسال تنبيه فوري عند تغير النبض ومعايرة القراءات.";
+            noveltyTip = "التميز يكمن في إرسال التنبيه الفوري عن بُعد وليس مجرد عرض الرقم محلياً.";
+        } else if (idea.includes("بكتيريا") || idea.includes("عدوى")) {
+            score = "87%";
+            sciTip = "إجراء اختبار تثبيط النمو البكتيري ومقارنة منطقة التثبيط بالمعايير المرجعية.";
+            noveltyTip = "اختبار الفعالية على سلالات متعددة يرفع من قيمة البحث.";
+        } else if (challengeVal === "waste") {
+            sciTip = "قياس معدل التحلل أو الكفاءة مقارنة بالبدائل التقليدية.";
+        }
+
+        out.innerHTML = `
             <div class="alert-box">
-                <strong>✅ تقييم جديد (المتوسط: ${avg}/10):</strong>
-                <p style="margin:5px 0 0 0;">${note}</p>
+                <strong>🎯 درجة الابتكار: <span class="badge badge-green">${score}</span></strong>
+                <p style="margin:8px 0;"><strong>🔬 توصية علمية:</strong> ${sciTip}</p>
+                <p style="margin:0; font-size:13px;"><strong>⚠️ الأصالة:</strong> ${noveltyTip}</p>
             </div>
         `;
-        document.getElementById('teacherFeedbackLog').insertAdjacentHTML('afterbegin', logHtml);
-        document.getElementById('parentMentorView').innerHTML = `<strong>📌 أحدث رسالة من المشرف (التقييم ${avg}/10):</strong><p style="margin:5px 0 0 0;">${note}</p>`;
-        document.getElementById('mentorNoteInput').value = '';
-        alert('تم اعتماد التقييم وإرساله فوراً لبوابة الطالب وولي الأمر!');
     }
 
-    renderMaterials();
+    populateStudentSelects();
 </script>
 
 </body>
